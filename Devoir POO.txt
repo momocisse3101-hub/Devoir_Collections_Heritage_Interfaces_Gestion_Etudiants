@@ -1,0 +1,102 @@
+import java.util.*;
+
+// 1. Définir les interfaces Person et Gradable
+interface Person {
+    String getName();
+}
+
+interface Gradable {
+    double getAverage();
+}
+
+// 2. Créer la classe abstraite Student
+abstract class Student implements Person, Gradable {
+    protected int id;
+    protected String name;
+    protected String program;
+    protected LinkedList<Integer> grades;
+
+    public Student(int id, String name, String program, LinkedList<Integer> grades) {
+        this.id = id;
+        this.name = name;
+        this.program = program;
+        this.grades = grades;
+    }
+
+    @Override
+    public String getName() {
+        return name;
+    }
+
+    @Override
+    public double getAverage() {
+        return grades.stream().mapToInt(Integer::intValue).average().orElse(0);
+    }
+
+    @Override
+    public String toString() {
+        return String.format("ID: %d | Name: %s | Program: %s | Average: %.2f", id, name, program, getAverage());
+    }
+}
+
+// 3. Créer les sous-classes RegularStudent et ScholarshipStudent
+class RegularStudent extends Student {
+    public RegularStudent(int id, String name, String program, LinkedList<Integer> grades) {
+        super(id, name, program, grades);
+    }
+}
+
+class ScholarshipStudent extends Student {
+    private double scholarshipLevel;
+
+    public ScholarshipStudent(int id, String name, String program, LinkedList<Integer> grades, double scholarshipLevel) {
+        super(id, name, program, grades);
+        this.scholarshipLevel = scholarshipLevel;
+    }
+
+    public double getScholarshipLevel() {
+        return scholarshipLevel;
+    }
+
+    @Override
+    public String toString() {
+        return super.toString() + String.format(" | Scholarship Level: %.2f", scholarshipLevel);
+    }
+}
+
+// 4. Main pour la gestion du registre
+public class StudentRegistry {
+    public static void main(String[] args) {
+        LinkedList<Student> registry = new LinkedList<>();
+
+        // 5. Ajouts (plusieurs étudiants, avec notes)
+        registry.add(new RegularStudent(1, "Alice", "Computer Science", new LinkedList<>(Arrays.asList(12, 15, 14))));
+        registry.add(new ScholarshipStudent(2, "Bob", "Mathematics", new LinkedList<>(Arrays.asList(16, 18, 17)), 1000));
+        registry.add(new RegularStudent(3, "Charlie", "Physics", new LinkedList<>(Arrays.asList(8, 9, 7))));
+        registry.add(new ScholarshipStudent(4, "Diana", "Biology", new LinkedList<>(Arrays.asList(10, 11, 10)), 1500));
+        registry.add(new RegularStudent(5, "Eve", "Engineering", new LinkedList<>(Arrays.asList(6, 5, 7))));
+
+        System.out.println("Initial Registry:");
+        registry.forEach(System.out::println);
+
+        // 6. Suppression de tous les étudiants dont la moyenne < 8
+        registry.removeIf(student -> student.getAverage() < 8);
+        System.out.println("\nRegistry after removing students with average < 8:");
+        registry.forEach(System.out::println);
+
+        // 7. Tri par moyenne décroissante puis nom croissant
+        registry.sort(Comparator.comparingDouble(Student::getAverage).reversed().thenComparing(Student::getName));
+        System.out.println("\nRegistry after sorting by average (desc) and name (asc):");
+        registry.forEach(System.out::println);
+
+        // 8. Extraction de la liste d’honneur (moyenne >= 14)
+        List<Student> honorList = new ArrayList<>();
+        for (Student student : registry) {
+            if (student.getAverage() >= 14) {
+                honorList.add(student);
+            }
+        }
+        System.out.println("\nHonor List (average >= 14):");
+        honorList.forEach(System.out::println);
+    }
+}
